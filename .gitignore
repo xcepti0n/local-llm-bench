@@ -1,0 +1,19 @@
+# Raw benchmark data — excluded from public repo
+results/**/*.jsonl
+results/**/*.log
+results/.run_all_state
+
+# Large log files
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Claude Code internal
+.claude/
+
+# macOS
+.DS_Store
