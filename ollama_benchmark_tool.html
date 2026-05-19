@@ -1,0 +1,297 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.section{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;background:var(--color-background-primary)}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1;min-width:140px}
+label{display:block;font-size:13px;color:var(--color-text-secondary);margin-bottom:4px}
+select,input[type=text],textarea{width:100%;font-size:13px;color:var(--color-text-primary);background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 10px}
+textarea{resize:vertical;min-height:80px;font-family:var(--font-sans)}
+.param-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.param-row label{min-width:100px;font-size:13px;color:var(--color-text-secondary);flex-shrink:0}
+.param-row input[type=range]{flex:1}
+.param-val{min-width:42px;font-size:13px;font-weight:500;text-align:right;color:var(--color-text-primary)}
+.param-info{font-size:11px;color:var(--color-text-tertiary);margin-left:105px;margin-top:-6px;margin-bottom:8px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+button{font-size:13px;padding:7px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);cursor:pointer;transition:background .15s}
+button:hover{background:var(--color-background-secondary)}
+button.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:transparent}
+button.primary:hover{opacity:.88}
+button:disabled{opacity:.45;cursor:not-allowed}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.metric-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:2px}
+.metric-value{font-size:20px;font-weight:500}
+.metric-value.good{color:#1D9E75}
+.metric-value.warn{color:#BA7517}
+.metric-value.bad{color:#E24B4A}
+.response-box{margin-top:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:13px;line-height:1.6;max-height:200px;overflow-y:auto;white-space:pre-wrap;color:var(--color-text-primary)}
+.status{font-size:12px;color:var(--color-text-secondary);margin-top:6px;min-height:18px}
+.compare-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.compare-table th{text-align:left;padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-weight:500;font-size:12px}
+.compare-table td{padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.compare-table tr:last-child td{border-bottom:none}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500}
+.badge.fast{background:#E1F5EE;color:#0F6E56}
+.badge.slow{background:#FAECE7;color:#993C1D}
+.tab-row{display:flex;gap:4px;margin-bottom:12px}
+.tab{padding:5px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);font-size:13px;cursor:pointer;background:transparent;color:var(--color-text-secondary)}
+.tab.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:transparent}
+.tip{font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 10px;margin-bottom:8px;line-height:1.5}
+.tip strong{color:var(--color-text-primary)}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--color-border-secondary);border-top-color:var(--color-text-primary);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.winner-row td{background:rgba(29,158,117,.08)}
+</style>
+<h2 class="sr-only" style="position:absolute;left:-9999px">Ollama parameter benchmark tool</h2>
+
+<div class="tab-row">
+  <button class="tab active" onclick="showTab('bench')">Benchmark</button>
+  <button class="tab" onclick="showTab('compare')">Comparison</button>
+  <button class="tab" onclick="showTab('setup')">Best setup</button>
+</div>
+
+<div id="tab-bench">
+<div class="section">
+  <div class="section-title">Model & prompt</div>
+  <div class="row">
+    <div class="col">
+      <label>Model</label>
+      <select id="model">
+        <option value="phi4-mini:3.8b">phi4-mini:3.8b (2.5GB)</option>
+        <option value="huihui_ai/qwen3.5-abliterated:9b">qwen3.5-abliterated:9b (6.6GB)</option>
+        <option value="qwen3.5:9b">qwen3.5:9b (6.6GB)</option>
+        <option value="gemma4:e2b">gemma4:e2b (7.2GB)</option>
+        <option value="gemma4:e4b">gemma4:e4b (9.6GB)</option>
+        <option value="huihui_ai/gemma-4-abliterated:e4b">gemma-4-abliterated:e4b (9.6GB)</option>
+        <option value="gemma4:26b">gemma4:26b (17GB)</option>
+        <option value="nomic-embed-text:latest">nomic-embed-text (embed only)</option>
+      </select>
+    </div>
+    <div class="col">
+      <label>Ollama base URL</label>
+      <input type="text" id="base-url" value="http://localhost:11434">
+    </div>
+  </div>
+  <div style="margin-top:10px">
+    <label>Test prompt</label>
+    <select id="prompt-preset" onchange="applyPreset()" style="margin-bottom:6px">
+      <option value="">-- choose preset --</option>
+      <option value="reasoning">Reasoning (agent tasks)</option>
+      <option value="tool">Tool-call style JSON</option>
+      <option value="summary">Summarization</option>
+      <option value="code">Code generation</option>
+    </select>
+    <textarea id="prompt" placeholder="Type your test prompt here...">Explain the difference between TCP and UDP in three bullet points.</textarea>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Parameters</div>
+  <div id="params">
+    <div class="param-row"><label>temperature</label><input type="range" min="0" max="2" step="0.05" value="0.7" oninput="pv('temp-val',this.value)"><span class="param-val" id="temp-val">0.7</span></div>
+    <div class="param-info">0 = deterministic, 1 = balanced, 2 = creative. For agents: 0.1–0.3</div>
+    <div class="param-row"><label>top_p</label><input type="range" min="0.05" max="1" step="0.05" value="0.9" oninput="pv('topp-val',this.value)"><span class="param-val" id="topp-val">0.9</span></div>
+    <div class="param-info">Nucleus sampling. 0.9 = safe default. Lower = more focused</div>
+    <div class="param-row"><label>top_k</label><input type="range" min="1" max="100" step="1" value="40" oninput="pv('topk-val',this.value)"><span class="param-val" id="topk-val">40</span></div>
+    <div class="param-info">Vocabulary cutoff. 20–40 for agents, 60–100 for creative</div>
+    <div class="param-row"><label>repeat_penalty</label><input type="range" min="1" max="2" step="0.05" value="1.1" oninput="pv('rep-val',this.value)"><span class="param-val" id="rep-val">1.1</span></div>
+    <div class="param-info">Penalizes token repetition. 1.1–1.3 is safe. Too high = incoherent</div>
+    <div class="param-row"><label>num_ctx</label><input type="range" min="512" max="32768" step="512" value="4096" oninput="pv('ctx-val',this.value)"><span class="param-val" id="ctx-val">4096</span></div>
+    <div class="param-info">Context window size. Larger = more VRAM. For agent loops: 8192–16384</div>
+    <div class="param-row"><label>num_predict</label><input type="range" min="128" max="4096" step="128" value="512" oninput="pv('pred-val',this.value)"><span class="param-val" id="pred-val">512</span></div>
+    <div class="param-info">Max tokens to generate. -1 = unlimited</div>
+  </div>
+</div>
+
+<div class="btn-row">
+  <button class="primary" id="run-btn" onclick="runBench()">Run benchmark</button>
+  <button onclick="saveToCompare()" id="save-btn" disabled>Save result to compare</button>
+  <button onclick="resetParams()">Reset params</button>
+</div>
+<div class="status" id="status"></div>
+
+<div id="result-area" style="display:none">
+  <div class="section" style="margin-top:12px">
+    <div class="section-title">Results</div>
+    <div class="results-grid">
+      <div class="metric"><div class="metric-label">Tokens / sec</div><div class="metric-value" id="r-tps">—</div></div>
+      <div class="metric"><div class="metric-label">First token (ms)</div><div class="metric-value" id="r-ftl">—</div></div>
+      <div class="metric"><div class="metric-label">Total tokens</div><div class="metric-value" id="r-tok">—</div></div>
+      <div class="metric"><div class="metric-label">Total time (s)</div><div class="metric-value" id="r-time">—</div></div>
+    </div>
+    <div class="response-box" id="r-resp"></div>
+  </div>
+</div>
+</div>
+
+<div id="tab-compare" style="display:none">
+<div class="section">
+  <div class="section-title">Saved runs</div>
+  <div id="no-runs" class="tip">Run at least 2 benchmarks and save them to compare side by side.</div>
+  <table class="compare-table" id="compare-table" style="display:none">
+    <thead><tr><th>#</th><th>Model</th><th>temp</th><th>top_k</th><th>ctx</th><th>TPS</th><th>First tok</th><th>Tokens</th><th></th></tr></thead>
+    <tbody id="compare-body"></tbody>
+  </table>
+  <div class="btn-row" style="margin-top:10px">
+    <button onclick="clearCompare()">Clear all</button>
+  </div>
+</div>
+</div>
+
+<div id="tab-setup" style="display:none">
+<div class="section">
+  <div class="section-title">Environment variables (add to ~/.zshrc or launchd)</div>
+  <div class="tip"><strong>OLLAMA_NUM_PARALLEL=1</strong> — for a single-user agent, 1 parallel request avoids context thrashing and maximizes throughput</div>
+  <div class="tip"><strong>OLLAMA_MAX_LOADED_MODELS=1</strong> — keeps one model hot in VRAM; loading swaps are 5–30s on Mac</div>
+  <div class="tip"><strong>OLLAMA_FLASH_ATTENTION=1</strong> — enables FlashAttention on Apple Silicon (M1/M2/M3/M4). Cuts memory ~30%, speeds long contexts</div>
+  <div class="tip"><strong>OLLAMA_KV_CACHE_TYPE=q8_0</strong> — quantized KV cache. Saves VRAM with minimal quality loss, lets you run larger contexts</div>
+  <div class="tip"><strong>OLLAMA_HOST=0.0.0.0:11434</strong> — if accessing over Tailscale from other devices</div>
+</div>
+<div class="section">
+  <div class="section-title">Recommended model tiers for a 24/7 agent</div>
+  <div class="tip"><strong>Fast responses (&lt;1s first token):</strong> phi4-mini:3.8b — great tool-call reasoning for its size, low VRAM</div>
+  <div class="tip"><strong>Balanced (agent + quality):</strong> qwen3.5:9b or qwen3.5-abliterated:9b — strong at structured JSON, tool use, agentic loops. 6.6GB fits well on 16GB unified memory</div>
+  <div class="tip"><strong>High quality (slower):</strong> gemma4:e4b at 9.6GB — strong reasoning, good at following system prompts</div>
+  <div class="tip"><strong>Best overall for your list:</strong> qwen3.5:9b with temperature 0.1, top_k 30, num_ctx 8192, repeat_penalty 1.1 — fast, coherent, reliable for agentic tasks</div>
+</div>
+<div class="section">
+  <div class="section-title">Modelfile for your agent (copy & paste)</div>
+  <div class="response-box" style="max-height:none;font-family:var(--font-mono);font-size:12px">FROM qwen3.5:9b
+
+PARAMETER temperature 0.1
+PARAMETER top_k 30
+PARAMETER top_p 0.9
+PARAMETER repeat_penalty 1.1
+PARAMETER num_ctx 8192
+PARAMETER num_predict -1
+
+SYSTEM """
+You are a capable local AI assistant running 24/7. You are precise, concise, and reliable.
+Follow instructions exactly. When using tools, return valid JSON only.
+"""</div>
+  <div class="tip" style="margin-top:8px">Save as <strong>Modelfile</strong>, then run: <code style="background:var(--color-background-secondary);padding:1px 5px;border-radius:3px">ollama create my-agent -f Modelfile</code></div>
+</div>
+<div class="section">
+  <div class="section-title">Keep ollama running on boot (launchd)</div>
+  <div class="response-box" style="max-height:none;font-family:var(--font-mono);font-size:12px"># ollama is already registered as a service when installed via brew
+brew services start ollama
+
+# Verify it's running
+ollama ps
+
+# Check logs
+tail -f ~/.ollama/logs/server.log</div>
+</div>
+</div>
+
+<script>
+const DEFAULT_PARAMS = {temp:0.7,topp:0.9,topk:40,rep:1.1,ctx:4096,pred:512};
+const PRESETS = {
+  reasoning:'You are an AI agent. A user asks: "What files are in my current directory and which is the largest?" Plan the steps you would take, then respond as if you executed them.',
+  tool:'You are an AI assistant. Return a JSON object with keys: "action", "tool_name", "parameters". The user wants to search the web for "latest macOS version".',
+  summary:'Summarize the following in 3 sentences: The Apollo program was a United States human spaceflight program carried out from 1961 to 1972 by NASA. It was first conceived in 1960 during the Eisenhower administration as a follow-up to the Mercury program.',
+  code:'Write a Python function that takes a list of integers and returns a new list with only the prime numbers, using a helper is_prime function.'
+};
+let savedRuns=[];
+let lastResult=null;
+
+function pv(id,v){document.getElementById(id).textContent=parseFloat(v).toFixed(id==='ctx-val'||id==='pred-val'?0:2)}
+function showTab(t){['bench','compare','setup'].forEach(x=>{document.getElementById('tab-'+x).style.display=x===t?'':'none';});document.querySelectorAll('.tab').forEach((b,i)=>{b.classList.toggle('active',['bench','compare','setup'][i]===t)});}
+function applyPreset(){const v=document.getElementById('prompt-preset').value;if(v&&PRESETS[v])document.getElementById('prompt').value=PRESETS[v];}
+function resetParams(){const s=document.querySelectorAll('#params input[type=range]');s[0].value=0.7;s[1].value=0.9;s[2].value=40;s[3].value=1.1;s[4].value=4096;s[5].value=512;pv('temp-val',0.7);pv('topp-val',0.9);pv('topk-val',40);pv('rep-val',1.1);pv('ctx-val',4096);pv('pred-val',512);}
+
+function getParams(){
+  const s=document.querySelectorAll('#params input[type=range]');
+  return {temperature:parseFloat(s[0].value),top_p:parseFloat(s[1].value),top_k:parseInt(s[2].value),repeat_penalty:parseFloat(s[3].value),num_ctx:parseInt(s[4].value),num_predict:parseInt(s[5].value)};
+}
+
+async function runBench(){
+  const btn=document.getElementById('run-btn');
+  const status=document.getElementById('status');
+  const model=document.getElementById('model').value;
+  const base=document.getElementById('base-url').value.replace(/\/$/,'');
+  const prompt=document.getElementById('prompt').value.trim();
+  if(!prompt){status.textContent='Please enter a prompt.';return;}
+  btn.disabled=true;
+  document.getElementById('save-btn').disabled=true;
+  document.getElementById('result-area').style.display='none';
+  status.innerHTML='<span class="spinner"></span>Generating… (streaming)';
+  const params=getParams();
+  const t0=performance.now();
+  let firstTokenTime=null;
+  let fullText='';
+  let evalCount=0,evalDuration=0,promptEvalCount=0;
+  try{
+    const resp=await fetch(base+'/api/generate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model,prompt,stream:true,options:{temperature:params.temperature,top_p:params.top_p,top_k:params.top_k,repeat_penalty:params.repeat_penalty,num_ctx:params.num_ctx,num_predict:params.num_predict}})
+    });
+    if(!resp.ok){const err=await resp.text();throw new Error('Ollama error: '+err);}
+    const reader=resp.body.getReader();
+    const dec=new TextDecoder();
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      const chunk=dec.decode(value);
+      for(const line of chunk.split('\n')){
+        if(!line.trim())continue;
+        try{
+          const j=JSON.parse(line);
+          if(j.response&&firstTokenTime===null)firstTokenTime=performance.now()-t0;
+          if(j.response)fullText+=j.response;
+          if(j.done){evalCount=j.eval_count||0;evalDuration=j.eval_duration||0;promptEvalCount=j.prompt_eval_count||0;}
+        }catch(e){}
+      }
+    }
+    const totalMs=performance.now()-t0;
+    const tps=evalDuration>0?(evalCount/(evalDuration/1e9)).toFixed(1):(evalCount/(totalMs/1000)).toFixed(1);
+    const ftl=firstTokenTime?Math.round(firstTokenTime):'—';
+    document.getElementById('r-tps').textContent=tps;
+    const tpsEl=document.getElementById('r-tps');
+    tpsEl.className='metric-value '+(tps>30?'good':tps>10?'warn':'bad');
+    document.getElementById('r-ftl').textContent=ftl;
+    const ftlEl=document.getElementById('r-ftl');
+    ftlEl.className='metric-value '+(ftl<500?'good':ftl<2000?'warn':'bad');
+    document.getElementById('r-tok').textContent=evalCount||fullText.split(' ').length;
+    document.getElementById('r-time').textContent=(totalMs/1000).toFixed(2);
+    document.getElementById('r-resp').textContent=fullText||'(no response)';
+    document.getElementById('result-area').style.display='';
+    status.textContent='Done.';
+    lastResult={model,params,tps:parseFloat(tps),ftl,tokens:evalCount,time:(totalMs/1000).toFixed(2),response:fullText};
+    document.getElementById('save-btn').disabled=false;
+  }catch(e){
+    status.textContent='Error: '+e.message+'. Is Ollama running and CORS allowed? Try: OLLAMA_ORIGINS="*" ollama serve';
+  }
+  btn.disabled=false;
+}
+
+function saveToCompare(){
+  if(!lastResult)return;
+  savedRuns.push({...lastResult,id:savedRuns.length+1});
+  renderCompare();
+  document.getElementById('save-btn').disabled=true;
+}
+
+function renderCompare(){
+  if(savedRuns.length===0){document.getElementById('no-runs').style.display='';document.getElementById('compare-table').style.display='none';return;}
+  document.getElementById('no-runs').style.display='none';
+  document.getElementById('compare-table').style.display='';
+  const maxTps=Math.max(...savedRuns.map(r=>r.tps));
+  const minFtl=Math.min(...savedRuns.map(r=>typeof r.ftl==='number'?r.ftl:99999));
+  const tbody=document.getElementById('compare-body');
+  tbody.innerHTML='';
+  savedRuns.forEach(r=>{
+    const isWinner=r.tps===maxTps;
+    const tr=document.createElement('tr');
+    if(isWinner)tr.className='winner-row';
+    tr.innerHTML=`<td>${r.id}</td><td>${r.model.split('/').pop()}</td><td>${r.params.temperature}</td><td>${r.params.top_k}</td><td>${r.params.num_ctx}</td><td><span class="badge ${r.tps===maxTps?'fast':''}">${r.tps}</span></td><td>${typeof r.ftl==='number'?r.ftl+'ms':'—'}</td><td>${r.tokens}</td><td>${isWinner?'🏆 best':''}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function clearCompare(){savedRuns=[];lastResult=null;renderCompare();}
+</script>
